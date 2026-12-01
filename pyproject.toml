@@ -8,6 +8,7 @@ dependencies = [
     "httpx>=0.29.0",
     "httpx-sse>=0.4.3",
     "python-dotenv>=1.2.4",
+    "tenacity>=9.2.1",
 ]
 
 [project.scripts]
