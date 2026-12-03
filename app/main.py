@@ -1,7 +1,7 @@
 from fastapi import FastAPI,HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from app.llm_client import chat_with_model,chat_stream
+from app.llm_client import chat_with_model,chat_stream,extract_user_info
 
 app = FastAPI(title="老兵 AI 助手 API")
 
@@ -35,7 +35,7 @@ def chat(request: ChatRequest):
 async def chat_stream_endpoint(request: ChatRequest):
     # 1. 同样处理 session history
     if request.session_id not in sessions:
-        sessions[request.session_id] = [{"role": "system", "content": "..."}]
+        sessions[request.session_id] = [{"role": "system", "content": "你是一个精通.NET和JAVA的资深架构师，回答简洁专业。"}]
     history = sessions[request.session_id]
     history.append({"role": "user", "content": request.message})
     
@@ -53,3 +53,7 @@ async def chat_stream_endpoint(request: ChatRequest):
             history.pop() # 出错弹掉输入
 
     return StreamingResponse(generate(), media_type="text/event-stream")
+
+@app.post("/extract")
+def extract(request: ChatRequest):
+    return extract_user_info(request.message)

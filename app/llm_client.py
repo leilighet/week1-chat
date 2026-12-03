@@ -5,6 +5,9 @@ from httpx_sse import aconnect_sse
 from dotenv import load_dotenv
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+from app.prompts import EXTRACTION_SYSTEM_PROMPT
+from app.schemas import UserInfo
+
 
 load_dotenv()
 
@@ -58,3 +61,13 @@ async def chat_stream(messages: list[dict]):
                 content = data["choices"][0].get("delta", {}).get("content", "")
                 if content:
                     yield content
+
+def extract_user_info(text: str) -> UserInfo:
+    messages = [{"role": "system", "content": EXTRACTION_SYSTEM_PROMPT}, {"role": "user", "content": text}]
+    result  = chat_with_model(messages)
+    result  = result.strip().removeprefix("json").removesuffix("```").strip()
+    try:
+        user_info = UserInfo.model_validate_json(result)
+        return user_info
+    except json.JSONDecodeError:
+        raise ValueError("无法解析模型返回的 JSON 数据")
