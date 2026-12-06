@@ -63,6 +63,7 @@ async def chat_stream(messages: list[dict]):
                     yield content
 
 def extract_user_info(text: str) -> UserInfo:
+    print(text)
     messages = [{"role": "system", "content": EXTRACTION_SYSTEM_PROMPT}, {"role": "user", "content": text}]
     result  = chat_with_model(messages)
     result  = result.strip().removeprefix("json").removesuffix("```").strip()
